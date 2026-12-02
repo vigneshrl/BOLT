@@ -11,8 +11,9 @@ picks the right skill for the scene. It does not change or retrain the controlle
 people. It got there in 5 of 5 trials.</em></p>
 
 ---
+<!-- ---
 
-## How it works
+<!-- ## How it works
 
 <p align="center"><img src="docs/media/modes.jpg" width="640"></p>
 
@@ -23,9 +24,9 @@ people. It got there in 5 of 5 trials.</em></p>
    will the robot fall, get stuck, hit something, or reach the goal?
 4. **BOLT sends the skill that is most likely to reach the goal without falling.** It does this every 0.25 seconds.
 
----
+--- --> 
 
-## Results
+<!-- ## Results
 
 **Same scene, three different controllers.** On their own, none of them gets under the overhang. With BOLT, all three do.
 The controllers are never retrained.
@@ -41,7 +42,7 @@ side-stepping through a narrow gap.
 
 <p align="center"><img src="docs/media/real_robot.gif" width="520"></p>
 
----
+--- -->
 
 ## Quick start
 
@@ -135,9 +136,25 @@ A full guide to every folder and file: [docs/CODEBASE.md](docs/CODEBASE.md).
 
 ---
 
-## Thanks
+## 🙏 Acknowledgements
 
-BOLT runs on top of these released controllers, without changing them:
-[GEAR-SONIC](https://huggingface.co/nvidia/GEAR-SONIC), [AMO](https://github.com/OpenTeleVision/AMO),
-[GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl), [PHP](https://github.com/amazon-far/php_parkour),
-[ReLIC](https://github.com/rai-opensource/relic) and URMA. Each has its own license.
+### Institutional & Compute Support
+This research was supported by the **NVIDIA Academic Grant Program** using four **RTX PRO 6000 Blackwell GPUs**, which enabled us to perform experiments in **NVIDIA Isaac Sim 5.1** at full scale. We also thank the **University of Virginia** for providing the computational resources, research facilities, and experimental space for this work.
+
+### Open-Source Controllers, Simulators & Baselines
+We thank the authors of the following open-source repositories and SOTA methods for releasing their codebases, which allowed BOLT to run on top of existing controllers unmodified:
+
+* **Controllers & Policies:**
+  * **[AMO](https://github.com/OpenTeleVision/AMO)** — Adaptive Motion Optimization for Humanoid Whole-Body Control
+  * **[GEAR-SONIC](https://huggingface.co/nvidia/GEAR-SONIC)** & **[GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl)** — Whole-body humanoid control frameworks
+  * **[PHP](https://github.com/amazon-far/php_parkour)** — Perceptive Humanoid Parkour
+  * **[ReLIC](https://github.com/rai-opensource/relic)** — Reinforcement Learning for Interlimb Coordination
+  * **URMA** & the **Isaac Lab G1 Velocity Policy**
+* **Simulation:**
+  * **[Pegasus Simulator](https://github.com/PegasusSimulator/PegasusSimulator)** — Multi-rotor simulation framework in Isaac Sim
+* **Baselines:**
+  * **[VAMOS](https://github.com/vamos-vla/vamos)** — Vision-language-action navigation baseline
+  * **EVORA** (built on **[mppi_numba](https://github.com/mit-acl/mppi_numba)**) — Sampling-based planning baseline
+
+> **Note on Licensing:** All third-party controllers, policies, and baselines are used unmodified and remain subject to their original licenses (e.g., Apache-2.0, MIT, BSD-3-Clause, and NVIDIA Open Model License). Please refer to each linked repository for specific terms.
+
