@@ -10,6 +10,9 @@ picks the right skill for the scene. It does not change or retrain the controlle
 <p align="center"><em>A Unitree G1 with the GEAR-SONIC controller. BOLT picks "crawl" to get under the pallets and reach the
 people. It got there in 5 of 5 trials.</em></p>
 
+**Run it on a real robot:** [real_robot/README.md](real_robot/README.md) (Unitree G1 + GEAR-SONIC, the code we used on
+the real robot) · [ros2/README.md](ros2/README.md) (a ROS 2 node).
+
 ---
 <!-- ---
 
