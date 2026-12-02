@@ -151,7 +151,7 @@ We thank the authors of the following open-source repositories and SOTA methods 
   * **[ReLIC](https://github.com/rai-opensource/relic)** — Reinforcement Learning for Interlimb Coordination
   * **URMA** & the **Isaac Lab G1 Velocity Policy**
 * **Simulation:**
-  * **[Pegasus Simulator](https://github.com/PegasusSimulator/PegasusSimulator)** — Multi-rotor simulation framework in Isaac Sim
+  * **[NVIDIA Isaac Sim](https://developer.nvidia.com/isaac/sim?size=n_6_n&sort-field=featured&sort-direction=desc)**
 * **Baselines:**
   * **[VAMOS](https://github.com/vamos-vla/vamos)** — Vision-language-action navigation baseline
   * **EVORA** (built on **[mppi_numba](https://github.com/mit-acl/mppi_numba)**) — Sampling-based planning baseline
