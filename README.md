@@ -48,7 +48,7 @@ side-stepping through a narrow gap.
 
 ```bash
 git lfs install                          # once; the model file is stored with Git LFS
-git clone https://github.com/vigneshrl/XFeas.git BOLT && cd BOLT
+git clone https://github.com/vigneshrl/BOLT.git && cd BOLT
 pip install -e .                         # in a Python environment with PyTorch
 source env.sh                            # first edit the paths at the top of env.sh (see Setup)
 
