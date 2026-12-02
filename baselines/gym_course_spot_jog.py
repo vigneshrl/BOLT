@@ -27,7 +27,7 @@ Course (old L1 = new L0 + a jog in the middle of the crossing section):
   python baselines/gym_course_spot_jog.py           # print the plan (no Isaac)
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import argparse, copy, json, math, os, sys
 import numpy as np
 

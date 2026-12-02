@@ -53,13 +53,13 @@ Protocol (little-endian): uint32 n + npz{cmd: 'reset'|'step', ...} -> uint32 n +
 import os, sys  # noqa: E401  (standalone process, possibly in an isolated env: find the repo root itself)
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-import xfeas  # noqa: E402, F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: E402, F401  (puts every BOLT code folder on sys.path)
 import io, json, math, os, struct, sys, time
 import numpy as np
 
 np.float = float  # compatibility alias only (mppi.py line 32/33)
-MPPI_ROOT = xfeas.paths.BASELINES + "/mppi_numba"
-TBX = xfeas.paths.BASELINES + "/travblox_eval"
+MPPI_ROOT = bolt.paths.BASELINES + "/mppi_numba"
+TBX = bolt.paths.BASELINES + "/travblox_eval"
 sys.path.insert(0, MPPI_ROOT)
 sys.path.insert(0, TBX)
 from mppi_numba.mppi import MPPI_Numba  # noqa: E402

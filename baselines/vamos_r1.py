@@ -8,7 +8,7 @@ fix) with LOGGING ONLY added; planning, weights, sensors, controller and config 
     the world-frame path that was sent to the carrot follower, so the value map can be drawn in the world frame.
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import json, os
 import numpy as np
 import cmp_methods

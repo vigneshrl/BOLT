@@ -1,15 +1,15 @@
-"""Re-point the absolute paths stored in the XFeas data files at YOUR data folder (run once after downloading the data).
+"""Re-point the absolute paths stored in the BOLT data files at YOUR data folder (run once after downloading the data).
 
 Manifests and indexes (*.jsonl / *.json) store absolute paths of the machine that wrote them, e.g.
     "br": "/old/machine/Scripts/data/gen_v5b/full_warehouse/g1c/br/....npz"
-This rewrites every '<old prefix>/data/' to '<XFeas>/data/' (or --data) in place. The old prefix is detected from the files
+This rewrites every '<old prefix>/data/' to '<BOLT>/data/' (or --data) in place. The old prefix is detected from the files
 (the most common '.../data/' prefix) unless --old is given. Dry run by default; --apply writes.
 
     python tools/relocate_data_paths.py            # show what would change
     python tools/relocate_data_paths.py --apply
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import argparse
 import collections
 import os
@@ -27,7 +27,7 @@ def files(root):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default=xfeas.paths.DATA)
+    ap.add_argument("--data", default=bolt.paths.DATA)
     ap.add_argument("--old", default="", help="old prefix, i.e. the part before /data/ (auto-detected when empty)")
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()

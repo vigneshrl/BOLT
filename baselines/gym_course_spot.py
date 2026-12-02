@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
 GYM OBSTACLE COURSE L1-L5, SPOT VARIANTS (experiments/4_obstacle_course/spot/L{1..5}; baselines round 1, additive 2026-10-21).
-Built on xfeas/scenes/gym_course_levels.py, which is NOT modified: SpotLevelCourse subclasses its LevelCourse and only
+Built on bolt/scenes/gym_course_levels.py, which is NOT modified: SpotLevelCourse subclasses its LevelCourse and only
 replaces the beam element; the module-level riser count and the beam module length are set on the imported module at run
 time (no file changes). All five levels use the LevelCourse segment machinery (L1 / L2 as one straight segment with the
 v1 / v3 element lists, in the v1 / v3 lane), so every level shares one builder and one verify.
@@ -24,7 +24,7 @@ Spot sizing (spotp = Spot + stowed arm, ReLIC; sources in school_course_spot.SPO
   python baselines/gym_course_spot.py --level 4      # print the plan (no Isaac)
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import argparse, copy, json, math, os, sys
 import numpy as np
 
@@ -41,7 +41,7 @@ PARTITION_NOMINAL = (
     0.25,
     1.0,
 )  # SM_cloakroom_2 at scale 1 (long, thick, tall); the builder uses the measured size
-OUT_ROOT = xfeas.paths.COURSES + "/4_obstacle_course/spot"
+OUT_ROOT = bolt.paths.COURSES + "/4_obstacle_course/spot"
 ROOT_PRIM = "/World/GymCourseSpot"
 
 G.RL = SPOT_RL

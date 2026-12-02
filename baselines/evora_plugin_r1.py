@@ -15,7 +15,7 @@ RGB-D image). This is the standard robot-body filter of any real deployment, not
     """
 EVORA (mppi_numba as released + previously trained TractionNet checkpoint) as an episode_runner method:
 
-  $ISAACSIM_PYTHON xfeas/closed_loop/episode_runner.py --robot spot --scene S1,...,S6 \
+  $ISAACSIM_PYTHON bolt/closed_loop/episode_runner.py --robot spot --scene S1,...,S6 \
       --method evora_plugin:EvoraMPPI --trials 3 --tag _ep_evora      (PYTHONPATH=.../arl4robots/v2)
 
 Thin interface only: a head RGB-D camera on the robot (same intrinsics / mount as every other camera
@@ -26,12 +26,12 @@ next step. The robot adapter clips it to the robot's limits. No map, route or wa
 """
 )
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import io, json, math, os, struct, subprocess
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PY = xfeas.paths.EVORA_PY
+PY = bolt.paths.EVORA_PY
 FOOT_HALF = dict(spot=0.25, anymal=0.30, h1=0.28, carter=0.32, jackal=0.22, iris=0.30)  # local_nav.FOOT[k][1]
 DT = 0.1
 

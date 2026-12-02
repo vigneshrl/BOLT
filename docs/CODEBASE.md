@@ -1,4 +1,4 @@
-# XFeas codebase guide
+# BOLT codebase guide
 
 A tour of the repository for collaborators: what each folder is for, how the pieces connect, and what every file does.
 Setup and commands are in the [README](../README.md).
@@ -7,21 +7,22 @@ Setup and commands are in the [README](../README.md).
 
 ## 1. The idea
 
-A robot already has a locomotion controller (AMO, ReLIC, SONIC, ...), which XFeas never changes. Every 0.25 s XFeas looks at
+A robot already has a locomotion controller (AMO, ReLIC, SONIC, ...), which BOLT never changes. Every 0.25 s BOLT looks at
 the head-camera depth image and decides **which of the controller's own commands to send**: walk, slow down, crouch,
 sidestep, stand up. A network scores every possible command for "what happens if I hold this for 1.5 s?" (fall / stall /
 contact / progress / success) and the best one is sent. Commands are compared by what a short **self-test** measured them to
-do on that controller, not by their names. Simple geometric rules (`skill_rules.py`) decide **when** to switch to a crouch
-or sidestep and how to stand back up; the model decides **which** of the controller's commands to use.
+do on that controller, not by their names. The model alone decides what to do and when (no timing rules). The current
+release is **BOLT v7** (`checkpoints/bolt_v7.pt`, arm `bolt`), run with mode mapping and two fixes: the corrected gap
+measurement (`model/gap_measure.py`) and the side-step state (in `closed_loop/model_server.py`).
 
 ## 2. Three pipelines
 
 ```
  DATA (Isaac Sim)                          TRAIN (PyTorch)                 CLOSED LOOP (Isaac Sim + PyTorch)
  make_suites      scenes to collect        branch_dataset   loads data     episode_runner   one evaluation episode
- job_queue        runs jobs on GPU 0       branch_labels    outcomes          └ xfeas_method   every 0.25 s asks ...
+ job_queue        runs jobs on GPU 0       branch_labels    outcomes          └ bolt_method   every 0.25 s asks ...
  branch_collector one job                  trainer          ─► model.pt       └ model_server   ... the network (separate process)
-   branch_sim       save / replay a moment   feasibility_model                    └ controller adapter in xfeas/sim/controllers
+   branch_sim       save / replay a moment   feasibility_model                    └ controller adapter in bolt/sim/controllers
    branch_schedule  which commands to try
  job_audit        checks each job
  controller_selftest  the self-test, used by all three pipelines
@@ -39,7 +40,7 @@ Entry points at the repo root: `train.py` (training), `evaluate.py` (closed loop
 - **Variants:** `v_*`, `lk_*` and `mm_*` are look-alike variants of a real controller.
 
 **Generations:** the method went through five versions, and the current one builds on the earlier ones (it extends their
-classes and starts from the gen4 network weights). That older code lives in `xfeas/_support/` and keeps its original names:
+classes and starts from the gen4 network weights). That older code lives in `bolt/_support/` and keeps its original names:
 `gen3`, `gen4`, `_v1`, `_v2`, `model_xe`. You only need it to follow an import. Some names still say "gen5" / "gen5b"
 (data folders, run names, the arm `g5b`): that is the current method.
 
@@ -47,11 +48,11 @@ classes and starts from the gen4 network weights). That older code lives in `xfe
 |---|---|
 | spec | JSON describing a controller's command interface: names, ranges, nominal values, modes |
 | self-test / probe | scripted commands on a controller, recording what each one does and what switching does |
-| candidate | one command XFeas may choose: a point on the controller's command grid, plus KEEP and NOMINAL |
+| candidate | one command BOLT may choose: a point on the controller's command grid, plus KEEP and NOMINAL |
 | descriptor | the vector describing a candidate by its measured effect |
 | situation | one reproducible scene setup: environment, lane, obstacle, lighting, seed |
 | moment / branch | a saved simulator state, and one command replayed from it |
-| arm | a method being evaluated: `stock`, `g5sm` (current XFeas: rules time, model picks), `g5sr`, `g5sr0` (rules only), `g5s` (model only), `g5b` / `g5bho` (earlier model without SONIC) |
+| arm | a method being evaluated: **`bolt` (BOLT v7, the method)**, `stock`; earlier versions kept for reference: `g5sm` (timing rules + model), `g5sr`, `g5sr0` (rules only), `g5s`, `g5b` / `g5bho` |
 | cell | one evaluation job: robot × arm × scene × trials |
 | success | within 0.5 m of the goal and no fall; no map; goal given relative to the robot |
 
@@ -63,16 +64,16 @@ classes and starts from the gen4 network weights). That older code lives in `xfe
 
 | File | What it does |
 |---|---|
-| `train.py` | Train XFeas or evaluate a model offline (runs `xfeas/train/trainer.py`) |
+| `train.py` | Train BOLT or evaluate a model offline (runs `bolt/train/trainer.py`) |
 | `evaluate.py` | Closed-loop evaluation (`school`, `gym`, `terrain`) or offline model check (`model`) |
 | `collect.py` | One data-collection job in Isaac Sim |
 | `probe.py` | Controller self-test in Isaac Sim |
 | `env.sh` | Machine paths for the shell launchers; `source env.sh` in every shell |
 | `pyproject.toml` | Package definition (`pip install -e .`) and formatter settings |
 | `third_party/setup.sh` | Fetches the released controllers at pinned commits |
-| `checkpoints/xfeas_all_g1s_v4.pt` | The current trained model (Git LFS); details in `checkpoints/README.md` |
+| `checkpoints/bolt_v7.pt` | The current trained model, BOLT v7 (Git LFS); details in `checkpoints/README.md` |
 
-### `xfeas/model/`: the network and its inputs
+### `bolt/model/`: the network and its inputs
 
 | File | What it does |
 |---|---|
@@ -82,8 +83,9 @@ classes and starts from the gen4 network weights). That older code lives in `xfe
 | `controller_registry.py` | All controllers: IDs, robot, how to build each in simulation, spec files, held-out set |
 | `joint_layout.py` | One joint layout across G1, Spot, Jackal and Iris |
 | `path_follower.py` | The stock steering used by every method |
+| `gap_measure.py` | **Fix 1**: corrected measurement of a narrow passage's width (used by the `bolt` arm, `BOLT_GAP_FIX=1`) |
 
-### `xfeas/data_collection/`: training data in Isaac Sim
+### `bolt/data_collection/`: training data in Isaac Sim
 
 | File | What it does |
 |---|---|
@@ -98,36 +100,38 @@ classes and starts from the gen4 network weights). That older code lives in `xfe
 | `run_isaac.sh` | Isaac launcher used by every collection / self-test job |
 | `watchdog.sh` | Restarts the queue if it dies |
 
-### `xfeas/train/`: datasets and training
+### `bolt/train/`: datasets and training
 
 | File | What it does |
 |---|---|
 | `trainer.py` | **Training and offline evaluation** (`--holdout-base` leaves a controller out) |
 | `branch_dataset.py` | Loads the side-by-side moments; `build` writes the manifest |
 | `branch_labels.py` | Outcome labels of a tried command |
-| `build_manifest_v4.py` | Builds the training manifest for the current model (with SONIC) and runs a data-quality check |
-| `run_sonic_retrain.sh` | The current model's full chain: collect → manifest + check → train `all_g1s_v4` → closed-loop test |
+| `run_v7_training.sh` | **The v7 recipe**: raw manifest → `build_manifest_v7.py` (+ data-quality gate) → `backup_labels.py` → train |
+| `build_manifest_v7.py` | Builds the v7 training manifest and runs its data-quality gate (exit 1 = don't train) |
+| `backup_labels.py` | One-step backup labels: a command's label also reflects how well the best follow-up did |
+| `build_manifest_v4.py`, `run_sonic_retrain.sh` | The earlier v4 recipe (first model with SONIC) |
 | `trainer_gen4data.py`, `gen4_option_dataset.py` | The same model trained on the earlier gen4 side-by-side data, which `trainer.py` mixes in |
 | `run_training.sh` | Full training sequence with restarts |
 
-### `xfeas/closed_loop/`: running and scoring episodes
+### `bolt/closed_loop/`: running and scoring episodes
 
 | File | What it does |
 |---|---|
 | `episode_runner.py` | **Runs one evaluation episode** (scene, robot, method, scoring, video); every method uses it |
-| `xfeas_method.py` | **XFeas inside an episode**: every 0.25 s asks the model server and sends the chosen command |
-| `model_server.py` | **The network as a separate PyTorch process**; `--selftest` checks a model offline |
-| `skill_rules.py` | **When to switch skill**: detects overhangs / narrow gaps from the head-camera points; walk / crouch-crawl / sidestep timing and the staged stand-up. The model picks the move inside the skill |
+| `bolt_method.py` | **BOLT inside an episode**: every 0.25 s asks the model server and sends the chosen command. Applies **fix 1** in this process (`BOLT_GAP_FIX=1`) |
+| `model_server.py` | **The network as a separate PyTorch process**; `--selftest` checks a model offline. Contains **fix 2** (side-step state, `BOLT_SIDESTEP_STATE=1`) |
+| `skill_rules.py` | Timing rules of the earlier `g5sm` / `g5sr` arms (not used by BOLT v7): detect overhangs / narrow gaps, time walk / crouch-crawl / sidestep and the staged stand-up. The model picks the move inside the skill |
 | `sonic_primitives.py` | Optional SONIC execution helpers (arm `g5smP`): turn in place before a sidestep, hold heading and lateral position |
 | `local_nav.py`, `avoid_threshold.json` | Map-free navigation shared by every method |
 | `fall_judge.py` | The fall rule (crawl and kneel modes tilt on purpose) |
 | `school_overhang_scenes.py` | Test scenes `SC2A_O1` / `O1L` / `O1N` (school course cut after its first doorway) |
 | `school_episode.py`, `gym_episode.py` | Episode entry points for the school and gym courses |
-| `terrain_method.py`, `terrain_harness_g1.py`, `terrain_harness_spot.py` | XFeas on terrain tiles and the tile harnesses |
+| `terrain_method.py`, `terrain_harness_g1.py`, `terrain_harness_spot.py` | BOLT on terrain tiles and the tile harnesses |
 | `run_school_cell.sh`, `run_gym_cell.sh`, `run_terrain_trial.sh` | Launch one cell / trial (`evaluate.py` calls these) |
 | `run_school_matrix.sh` | All school-course cells, restart-safe |
 
-### `xfeas/sim/`: robots and controllers in Isaac Sim
+### `bolt/sim/`: robots and controllers in Isaac Sim
 
 | File | What it does |
 |---|---|
@@ -137,7 +141,7 @@ classes and starts from the gen4 network weights). That older code lives in `xfe
 | `isaaclab_python.sh` | Isaac Sim with the Isaac Lab venv (terrain tiles) |
 | `foot_material.py` | Consistent friction for feet and surfaces |
 | `rec_cam.py`, `chase.py`, `episode_video.py`, `video.py` | Recording cameras and video (never seen by any method) |
-| `arena.py` | Flat hazard arena from the first XFeas version |
+| `arena.py` | Flat hazard arena from the first BOLT version |
 | `controllers/g1_amo.py` | G1 + AMO. The AMO robot used in episodes is built by `_support/closed_loop/sidestep_g1.py`, which adds full-body colliders |
 | `controllers/spot_posture.py` | Spot + ReLIC |
 | `controllers/spot_flat5.py` | Spot + Isaac Sim flat-terrain policy |
@@ -148,7 +152,7 @@ classes and starts from the gen4 network weights). That older code lives in `xfe
 | `controllers/php/` | PHP parkour: Isaac adapter, numpy/onnx re-implementation, server + client, harness adapter `php5.py` |
 | `controllers/gr00t/`, `controllers/urma/`, `controllers/isaaclab/` | GR00T-WBC, URMA and the Isaac Lab G1 policy |
 
-### `xfeas/scenes/`: scenes and courses
+### `bolt/scenes/`: scenes and courses
 
 Everything is built **in memory** from the school's own assets; `assets/school.usd` is never written.
 
@@ -180,7 +184,7 @@ Everything is built **in memory** from the school's own assets; `assets/school.u
 | `tools/decision_video.py` | Diagnostic video with each decision overlaid |
 | `assets/school.usd`, `assets/courses/` | The school scene and the course definitions (start, path, goal, obstacles) |
 
-### `xfeas/_support/`: earlier generations (read only when following an import)
+### `bolt/_support/`: earlier generations (read only when following an import)
 
 | Folder | Contents |
 |---|---|

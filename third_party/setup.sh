@@ -1,9 +1,9 @@
 #!/bin/bash
-# Fetch the released controllers / planners XFeas runs on top of, at the exact commits we used. Nothing here is modified:
-# XFeas only sends each controller its own commands (velocity / height / pitch / roll / gait).
+# Fetch the released controllers / planners BOLT runs on top of, at the exact commits we used. Nothing here is modified:
+# BOLT only sends each controller its own commands (velocity / height / pitch / roll / gait).
 #   bash third_party/setup.sh            # everything
 #   bash third_party/setup.sh AMO relic  # only some
-# Afterwards also unpack the XFeas extras (robot USDs converted from each controller's MJCF/URDF, the GR00T-WBC policy
+# Afterwards also unpack the BOLT extras (robot USDs converted from each controller's MJCF/URDF, the GR00T-WBC policy
 # folder, the VAMOS adapter) into third_party/ -- see README, "Setup".
 set -e
 cd "$(dirname "$(readlink -f "$0")")"

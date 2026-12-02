@@ -2,10 +2,10 @@
 VAMOS (released) exactly as baselines/vamos/arl_adapter/vamos_plugin.VAMOS, with ONE change: its VLM sidecar is
 started on GPU 0 instead of the hard-coded CUDA_VISIBLE_DEVICES="1" (machine rule: GPU 0 only). Same code, weights,
 config, sensors and controller; the device does not change the method.
-    PYTHONPATH=...:$XFEAS_BASELINES/vamos/arl_adapter  ... --method vamos_gpu0:VAMOSGPU0
+    PYTHONPATH=...:$BOLT_BASELINES/vamos/arl_adapter  ... --method vamos_gpu0:VAMOSGPU0
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import os, subprocess, types
 import vamos_plugin as VP
 

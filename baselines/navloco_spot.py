@@ -17,7 +17,7 @@ see Spot proprioception, which is out of its A1 training distribution; it is abs
         --method navloco_spot:NavLocoSpot   (NAVLOCO_PY=scripts/xembody/navloco_py.sh)
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import math
 import numpy as np
 from scipy.spatial.transform import Rotation

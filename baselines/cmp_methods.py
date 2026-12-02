@@ -10,7 +10,7 @@ not modified. Each wrapper is the released baseline adapter with the smallest ch
   robot-neutral label (it is also run on G1/AMO). Code path unchanged; head-camera mount = spec.cam of the robot.
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import zlib
 import vamos_gpu0
 import navloco_spot

@@ -11,11 +11,11 @@ runs_<robot>.jsonl and, from diag/<jid>/decisions5_t<k>.jsonl, the decision beha
     python tools/summarize_school_matrix.py [--prefix c5_] [--json out.json]
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import argparse, glob, json, os
 import numpy as np
 
-G5 = xfeas.paths.ROOT + "/data/gen5_closed"
+G5 = bolt.paths.ROOT + "/data/gen5_closed"
 NOM_H = dict(g1a=0.75, spotp=0.52)
 
 

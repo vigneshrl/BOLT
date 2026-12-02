@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Makes a diagnostic video of a closed-loop run: chase camera next to the head camera, with each XFeas decision
+"""Makes a diagnostic video of a closed-loop run: chase camera next to the head camera, with each BOLT decision
 overlaid.
 
 Details:
@@ -8,12 +8,12 @@ gen5 closed-loop diagnostic video (gsam2 env): chase (recording camera) | head c
     python tools/decision_video.py <jid> <kind> [--trial 0] [--scene SC2A_O1]
 """
 
-import xfeas  # noqa: F401  (puts every XFeas code folder on sys.path)
+import bolt  # noqa: F401  (puts every BOLT code folder on sys.path)
 import argparse, json, os, subprocess, glob
 import numpy as np
 import cv2
 
-G5 = xfeas.paths.ROOT + "/data/gen5_closed"
+G5 = bolt.paths.ROOT + "/data/gen5_closed"
 
 
 def main():

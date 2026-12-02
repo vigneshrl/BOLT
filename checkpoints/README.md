@@ -2,25 +2,31 @@
 
 | File | What it is |
 |---|---|
-| `xfeas_all_g1s_v4.pt` | **Current XFeas feasibility model** (used by the `g5sm` arm). Trained on all controllers including GEAR-SONIC. |
+| `bolt_v7.pt` | **Current BOLT model** (arm `bolt`). Trained on all controllers including GEAR-SONIC. |
 
-**`xfeas_all_g1s_v4.pt`**
-* Format `xfeas_gen5_v1_g5b`, saved 2026-11-02, 129 MB, sha256 `6acae0a1b12885b44d58d6fee9f0909082c64d203a14e883f1f731fab87177a2`.
+**`bolt_v7.pt`** (training run `all_g1s_v7`)
+* Format `xfeas_gen5_v1_g5b` (internal name), saved 2026-11-16, 129 MB, sha256
+  `05f7c26a6784a17bd2528a8acb738412ad1c1b0fcf3bbec0ced3340f37e1507d`.
 * Contents: the full network weights (frozen DINOv3-S vision encoder + context encoder + 5 ensemble members), the
   training config (`cfg`), the input normalisation (`norm`) and the loss history. Every weight the model uses comes from
-  this file. Note: the model server builds the network with `pretrained=True` before loading the file, so its first run
-  downloads the DINOv3-S weights through `timm` from Hugging Face (they are then overwritten by the checkpoint).
-* Trained with `train.py` on the v4 manifest (side-by-side branches + gen4 side-by-side options; school scenes excluded
-  from training), 25 epochs, batch 16, ensemble 5, initialised from the gen4 context encoder. Selection score
+  this file. The model server builds the network with `pretrained=True` before loading it, so its first run downloads
+  the DINOv3-S weights through `timm` from Hugging Face (then overwritten by the checkpoint).
+* Training data: 4,730 decision moments / 22,993 tried branches (953 validation moments), 71 % at night.
+* Recipe: `bash bolt/train/run_v7_training.sh` (v7 manifest + data-quality gate, backup labels, `--time-ratio 1.5
+  --drop-cmd`), context encoder initialised from the gen4 checkpoint `f_none`. Selection score
   `U = mean P(success) − 0.5·std − 0.5·P(fall)`.
-* Held out of training: the Isaac Sim Spot flat-terrain policy (`spotf`) only.
+* Note on held-out scenes: v7's own training data contains no school-course situations, but the gen4 checkpoint its context
+  encoder starts from was trained on data that included 519 school situations (other controllers).
+* Held out of training: the Isaac Sim Spot flat-terrain policy (`spotf`).
+* Evaluated with: model only, mode mapping (`XF_G5_CUR_MAP=1`), fix 1 (`BOLT_GAP_FIX=1`), fix 2 (`BOLT_SIDESTEP_STATE=1`):
+  the `bolt` arm of the launchers.
 
 **Download.** Checkpoints are stored with [Git LFS](https://git-lfs.com). Run `git lfs install` once before cloning;
 in an existing clone, `git lfs pull` fetches them.
 
 **Use.**
 ```bash
-python evaluate.py model --ckpt checkpoints/xfeas_all_g1s_v4.pt --device cpu      # offline check
-python evaluate.py school demo sonic g5sm 1                                       # g5sm uses this file by default
+python evaluate.py model --ckpt checkpoints/bolt_v7.pt --device cpu      # offline check
+python evaluate.py school demo sonic bolt 1 HW1                          # the bolt arm uses this file by default
 ```
 Running an episode also needs the controller specs and self-test probes in `data/` (see the main README, "Data").
