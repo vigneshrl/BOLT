@@ -1,4 +1,4 @@
-# BOLT
+# [BOLT](https://autonavbot.github.io/BOLT/)
 
 **BOLT helps a robot use the skills its controller already has.**
 
